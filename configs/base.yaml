@@ -1,0 +1,37 @@
+# Every knob of the RAG pipeline lives here.
+# To run an experiment, copy this file (e.g. configs/chunk512.yaml), change one value,
+# and pass it with --config. Nothing in the code should be hard-coded.
+
+name: base
+
+# --- Chunking -------------------------------------------------------------
+chunking:
+  chunk_size: 256        # tokens per chunk
+  chunk_overlap: 32      # tokens shared between consecutive chunks
+
+# --- Embeddings (runs locally, free, no API key) --------------------------
+embedding:
+  model: BAAI/bge-small-en-v1.5
+
+# --- Retrieval ------------------------------------------------------------
+retrieval:
+  top_k: 5               # how many chunks are given to the LLM
+
+# --- Generation -----------------------------------------------------------
+llm:
+  provider: anthropic
+  model: claude-opus-5-5
+  effort: medium         # low | medium | high  (more effort = better reasoning, more tokens)
+  max_tokens: 4000
+  refusal_fallback: true # if the model's safety filter declines, retry on a fallback model
+  # USD per 1M tokens, used to compute cost per question
+  price_input_per_mtok: 4.00
+  price_output_per_mtok: 20.00
+
+prompt:
+  version: v1            # file prompts/v1.txt
+
+# --- Paths ----------------------------------------------------------------
+paths:
+  docs_dir: data/docs
+  run_log: runs/ask_log.jsonl

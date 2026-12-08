@@ -1,0 +1,7 @@
+anthropic>=0.80
+psycopg[binary]>=3.2
+pgvector>=0.3
+fastembed>=0.5
+tiktoken>=0.8
+pyyaml>=6.0
+python-dotenv>=1.0

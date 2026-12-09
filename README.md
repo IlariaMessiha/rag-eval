@@ -40,7 +40,7 @@ question ──► embed.py ──► nearest chunks (top_k) ─────┘�
 
 | Concept | What it means | Where in the code |
 |---|---|---|
-| **Document** | A source file. Here: 6 fictional "Helio Bikes" policy docs | `data/docs/` |
+| **Document** | A source file. Here: 26 fictional "Helio Bikes" docs (about 8,800 words, 59 chunks at the base config) | `data/docs/` |
 | **Chunk** | A slice of a document (here 256 tokens) small enough to retrieve precisely. Chunks overlap by 32 tokens so a sentence cut at the border isn't lost | `app/chunking.py` |
 | **Token** | The unit LLMs read, about ¾ of a word | |
 | **Embedding** | A list of numbers (384 here) that represents the *meaning* of a text. Texts with similar meanings get similar numbers | `app/embed.py` (a local model, free) |

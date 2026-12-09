@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 CONFIG ?= configs/base.yaml
 
-.PHONY: setup db ingest ask dataset down
+.PHONY: setup db ingest ask dataset eval down
 
 setup:            ## create the virtualenv and install packages
 	python3 -m venv .venv
@@ -18,6 +18,9 @@ ask:              ## make ask Q="your question"
 
 dataset:          ## check the eval dataset against the docs (no database or API key needed)
 	$(PY) -m harness.dataset --config $(CONFIG)
+
+eval: db          ## run the whole evaluation; make eval ARGS="--ids q001,q030" for a subset
+	$(PY) -m harness.run --config $(CONFIG) $(ARGS)
 
 down:             ## stop the database (data is kept)
 	docker compose down

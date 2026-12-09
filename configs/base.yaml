@@ -31,6 +31,17 @@ llm:
 prompt:
   version: v1            # file prompts/v1.txt
 
+# --- Judge (grades answers against the reference answers) -----------------
+# Not part of the system under test. Keep it fixed while you compare RAG configs,
+# otherwise you can't tell whether the RAG or the judge changed the scores.
+judge:
+  model: claude-opus-5-5
+  effort: medium
+  max_tokens: 4000
+  prompt_version: judge_v1 # file prompts/judge_v1.txt
+  price_input_per_mtok: 4.00
+  price_output_per_mtok: 20.00
+
 # --- Paths ----------------------------------------------------------------
 paths:
   docs_dir: data/docs

@@ -44,6 +44,16 @@ class Prompt:
 
 
 @dataclass(frozen=True)
+class Judge:
+    model: str
+    effort: str
+    max_tokens: int
+    prompt_version: str
+    price_input_per_mtok: float
+    price_output_per_mtok: float
+
+
+@dataclass(frozen=True)
 class Paths:
     docs_dir: str
     run_log: str
@@ -57,6 +67,7 @@ class Config:
     retrieval: Retrieval
     llm: LLM
     prompt: Prompt
+    judge: Judge
     paths: Paths
 
     @property
@@ -66,12 +77,25 @@ class Config:
         return f"{self.embedding.model}|cs{self.chunking.chunk_size}|ov{self.chunking.chunk_overlap}"
 
     def fingerprint(self) -> str:
-        """Short hash of the full config, written into every log line."""
-        raw = json.dumps(asdict(self), sort_keys=True)
-        return hashlib.sha256(raw.encode()).hexdigest()[:10]
+        """Short hash of the system under test (everything except the judge),
+        written into every log line."""
+        d = asdict(self)
+        d.pop("judge")
+        return _hash(d)
+
+    def judge_fingerprint(self) -> str:
+        """Short hash of the judge settings plus the judge prompt text."""
+        return _hash({**asdict(self.judge), "prompt": self.judge_template()})
 
     def prompt_template(self) -> str:
         return (ROOT / "prompts" / f"{self.prompt.version}.txt").read_text()
+
+    def judge_template(self) -> str:
+        return (ROOT / "prompts" / f"{self.judge.prompt_version}.txt").read_text()
+
+
+def _hash(obj: dict) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()[:10]
 
 
 def load_config(path: str | Path = "configs/base.yaml") -> Config:
@@ -86,5 +110,6 @@ def load_config(path: str | Path = "configs/base.yaml") -> Config:
         retrieval=Retrieval(**d["retrieval"]),
         llm=LLM(**d["llm"]),
         prompt=Prompt(**d["prompt"]),
+        judge=Judge(**d["judge"]),
         paths=Paths(**d["paths"]),
     )

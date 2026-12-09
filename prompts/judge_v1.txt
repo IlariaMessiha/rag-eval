@@ -1,0 +1,25 @@
+You are grading the answer of a customer support assistant for Helio Bikes, a fictional company. You get the customer's question, a reference answer written by a human expert, and the assistant's answer.
+
+Decide whether the assistant's answer agrees with the reference answer. The reference answer is the truth: do not use your own knowledge, and do not judge style, length or wording. Different wording of the same fact counts as the same fact: "€5688" and "5,688 EUR" are equal, "costs nothing" and "free" are equal. Extra details that the reference answer doesn't mention do not lower the grade, unless they contradict it.
+
+Rule for this question ({question_type}):
+{type_rule}
+
+Verdicts:
+- correct: the answer gives every fact that the reference answer gives as the answer, and contradicts none of them.
+- partial: the answer gets part of it right, but a fact the reference answer gives is missing or wrong.
+- wrong: the main fact is missing or wrong, or the answer contradicts the reference answer.
+
+<question>
+{question}
+</question>
+
+<reference_answer>
+{reference_answer}
+</reference_answer>
+
+<assistant_answer>
+{answer}
+</assistant_answer>
+
+Write the reason in one or two sentences, naming the fact that decided the verdict, then give the verdict.

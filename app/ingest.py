@@ -9,10 +9,26 @@ import argparse
 import time
 from pathlib import Path
 
-from .chunking import chunk_text
-from .config import ROOT, load_config
+from .chunking import Chunk, chunk_text
+from .config import ROOT, Config, load_config
 from .db import connect, init_schema
 from .embed import embed_texts
+
+
+def list_docs(cfg: Config) -> list[Path]:
+    docs_dir = ROOT / cfg.paths.docs_dir
+    return sorted(docs_dir.glob("*.md")) + sorted(docs_dir.glob("*.txt"))
+
+
+def chunk_document(path: Path, cfg: Config) -> list[tuple[str, str, Chunk]]:
+    """(chunk_id, doc_id, chunk) for one document. The eval harness uses this too,
+    so the chunk IDs it expects are exactly the ones stored here."""
+    doc_id = path.stem
+    tag = f"cs{cfg.chunking.chunk_size}-ov{cfg.chunking.chunk_overlap}"
+    return [
+        (f"{doc_id}#{tag}#{c.position}", doc_id, c)
+        for c in chunk_text(path.read_text(), cfg.chunking.chunk_size, cfg.chunking.chunk_overlap)
+    ]
 
 
 def main() -> None:
@@ -20,17 +36,12 @@ def main() -> None:
     ap.add_argument("--config", default="configs/base.yaml")
     cfg = load_config(ap.parse_args().config)
 
-    docs = sorted((ROOT / cfg.paths.docs_dir).glob("*.md")) + sorted((ROOT / cfg.paths.docs_dir).glob("*.txt"))
+    docs = list_docs(cfg)
     if not docs:
         raise SystemExit(f"No .md or .txt files found in {cfg.paths.docs_dir}")
 
     t0 = time.perf_counter()
-    rows = []
-    tag = f"cs{cfg.chunking.chunk_size}-ov{cfg.chunking.chunk_overlap}"
-    for path in docs:
-        doc_id = path.stem
-        for c in chunk_text(path.read_text(), cfg.chunking.chunk_size, cfg.chunking.chunk_overlap):
-            rows.append((f"{doc_id}#{tag}#{c.position}", doc_id, c))
+    rows = [row for path in docs for row in chunk_document(path, cfg)]
 
     print(f"{len(docs)} documents -> {len(rows)} chunks. Embedding with {cfg.embedding.model} ...")
     vectors = embed_texts([c.text for _, _, c in rows], cfg.embedding.model)

@@ -13,6 +13,10 @@
 
 Evidence is stored as quotes instead of chunk IDs, because chunk IDs change with every chunking config. To compute recall@k, a retrieved chunk counts as relevant if it comes from the right document and contains the quote. At the base config (256 tokens), every quote fits inside a single chunk.
 
+Run `make dataset` after changing any document or question. It fails if a quote no longer appears exactly once in its document.
+
+The reference answers assume today is after 1 September 2026 (the date of the price update). The prompt doesn't give the model a date, so the "current price" questions also test whether it picks the dated notice over the older lineup.
+
 ## Question types
 
 - **single_doc**: the answer is in one place.

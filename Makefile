@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 CONFIG ?= configs/base.yaml
 
-.PHONY: setup db ingest ask down
+.PHONY: setup db ingest ask dataset down
 
 setup:            ## create the virtualenv and install packages
 	python3 -m venv .venv
@@ -15,6 +15,9 @@ ingest: db        ## chunk, embed and store the documents
 
 ask:              ## make ask Q="your question"
 	$(PY) -m app.ask "$(Q)" --config $(CONFIG)
+
+dataset:          ## check the eval dataset against the docs (no database or API key needed)
+	$(PY) -m harness.dataset --config $(CONFIG)
 
 down:             ## stop the database (data is kept)
 	docker compose down
